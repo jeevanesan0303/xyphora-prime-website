@@ -5,7 +5,7 @@ import heroBg from "@/assets/hero_bg.jpeg";
 
 const stats = [
   {
-    value: "",
+    value: "3+",
     label: "Projects Delivered",
     icon: TrendingUp,
   },
@@ -15,7 +15,7 @@ const stats = [
     icon: Users,
   },
   {
-    value: "",
+    value: "100%",
     label: "Business Growth Achieved",
     icon: Rocket,
   },
