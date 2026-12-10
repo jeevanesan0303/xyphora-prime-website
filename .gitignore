@@ -37,3 +37,7 @@ Thumbs.db
 # Temporary files
 *.tmp
 *.bak
+
+# Cloudflare local secrets
+.dev.vars
+.dev.vars.*

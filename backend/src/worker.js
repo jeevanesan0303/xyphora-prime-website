@@ -1,0 +1,341 @@
+
+import { createClient } from "@supabase/supabase-js";
+import { resources } from "./resources.js";
+import { handleAdminApi } from "./admin-api.js";
+import { handleContactApi } from "./contact-api.js";
+/* ==========================================================
+   XYPHORA PRIME (PVT) LTD
+   CLOUDFLARE WORKERS BACKEND
+   ========================================================== */
+
+const PUBLIC_STATUS = {
+  categories: "Active",
+  staff: "Active",
+  website: "Active",
+  projects: "Published",
+  blog: "Published",
+  news: "Published",
+  services: "Published",
+  testimonials: "Published",
+};
+
+/* ==========================================================
+   SUPABASE CONNECTION
+   ========================================================== */
+
+function createDatabaseClient(env, token = null) {
+  return createClient(
+    env.SUPABASE_URL,
+    env.SUPABASE_ANON_KEY,
+    {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+        detectSessionInUrl: false,
+      },
+      ...(token
+        ? {
+            global: {
+              headers: {
+                Authorization: `Bearer ${token}`,
+              },
+            },
+          }
+        : {}),
+    },
+  );
+}
+
+/* ==========================================================
+   CORS AND SECURITY HEADERS
+   ========================================================== */
+
+function responseHeaders(request, env) {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Cross-Origin-Resource-Policy": "cross-origin",
+    "Cache-Control": "no-store",
+    "Vary": "Origin",
+  });
+
+  const origin = request.headers.get("Origin");
+
+  const allowedOrigins = String(
+    env.FRONTEND_ORIGIN || "",
+  )
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (origin && allowedOrigins.includes(origin)) {
+    headers.set(
+      "Access-Control-Allow-Origin",
+      origin,
+    );
+
+    headers.set(
+      "Access-Control-Allow-Methods",
+      "GET, POST, PATCH, DELETE, OPTIONS",
+    );
+
+    headers.set(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization",
+    );
+
+    headers.set(
+      "Access-Control-Max-Age",
+      "86400",
+    );
+  }
+
+  return headers;
+}
+
+/* ==========================================================
+   PUBLIC WEBSITE STATISTICS
+   ========================================================== */
+
+async function getPublicStats(db) {
+  const results = await Promise.all([
+    db
+      .from("projects")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("status", "Published"),
+
+    db
+      .from("projects")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("status", "Published")
+      .or(
+        "category.ilike.POS systems,category.ilike.POS",
+      ),
+
+    db
+      .from("staff")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("status", "Active"),
+  ]);
+
+  const failed = results.find(
+    (result) => result.error,
+  );
+
+  if (failed) {
+    throw failed.error;
+  }
+
+  if (
+    results.some(
+      (result) => !Number.isInteger(result.count),
+    )
+  ) {
+    throw new Error("Count response unavailable");
+  }
+
+  return {
+    data: {
+      projects: results[0].count,
+      posProjects: results[1].count,
+      staff: results[2].count,
+    },
+  };
+}
+
+/* ==========================================================
+   PUBLIC RESOURCE DATA
+   ========================================================== */
+
+async function getPublicResource(db, resourceName) {
+  if (
+    !Object.hasOwn(resources, resourceName) ||
+    !resources[resourceName].publicColumns
+  ) {
+    return null;
+  }
+
+  const resource = resources[resourceName];
+
+  let query = db
+    .from(resource.table)
+    .select(resource.publicColumns)
+    .limit(200);
+
+  const publicStatus = PUBLIC_STATUS[resourceName];
+
+  if (publicStatus) {
+    query = query.eq("status", publicStatus);
+  }
+
+  if (resourceName === "news") {
+    query = query
+      .lte("published_at", new Date().toISOString())
+      .order("published_at", {
+        ascending: false,
+      });
+  } else if (
+    ["projects", "blog"].includes(resourceName)
+  ) {
+    query = query.order("created_at", {
+      ascending: false,
+    });
+  }
+
+  if (
+    [
+      "services",
+      "testimonials",
+      "project-images",
+    ].includes(resourceName)
+  ) {
+    query = query.order("display_order");
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    throw error;
+  }
+
+  return { data };
+}
+
+/* ==========================================================
+   CLOUDFLARE WORKER ENTRY POINT
+   ========================================================== */
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    const pathname =
+      url.pathname.replace(/\/+$/, "") || "/";
+
+    const method = request.method.toUpperCase();
+
+    const headers = responseHeaders(request, env);
+
+    const json = (body, status = 200) =>
+      Response.json(body, {
+        status,
+        headers,
+      });
+
+    /* CORS PREFLIGHT */
+
+    if (method === "OPTIONS") {
+      return new Response(null, {
+        status: 204,
+        headers,
+      });
+    }
+
+    try {
+      /* HEALTH ENDPOINT */
+
+      if (
+        method === "GET" &&
+        pathname === "/api/health"
+      ) {
+        return json({
+          ok: true,
+          service: "xyphora-prime-api",
+          runtime: "Cloudflare Workers",
+          storageConfigured: Boolean(
+            env.MEDIA_BUCKET,
+          ),
+        });
+      }
+
+      /* PUBLIC STATISTICS */
+
+      if (
+        method === "GET" &&
+        pathname === "/api/public/stats"
+      ) {
+        const db = createDatabaseClient(env);
+
+        return json(await getPublicStats(db));
+      }
+
+      /* PUBLIC RESOURCE ENDPOINTS */
+
+      const publicMatch =
+        /^\/api\/public\/([^/]+)$/.exec(pathname);
+
+      if (method === "GET" && publicMatch) {
+        const resourceName = publicMatch[1];
+
+        const db = createDatabaseClient(env);
+
+        const result = await getPublicResource(
+          db,
+          resourceName,
+        );
+
+        if (!result) {
+          return json(
+            { error: "Not found." },
+            404,
+          );
+        }
+
+        return json(result);
+      }
+      /* ADMIN API ENDPOINTS */
+
+if (
+  pathname === "/api/admin" ||
+  pathname.startsWith("/api/admin/")
+) {
+  return await handleAdminApi(
+    request,
+    env,
+    pathname,
+    json,
+  );
+}
+/* CONTACT FORM ENDPOINT */
+
+if (pathname === "/api/contact") {
+  return await handleContactApi(
+    request,
+    env,
+    json,
+  );
+}
+
+      /* UNKNOWN ENDPOINT */
+
+      return json(
+        { error: "Not found." },
+        404,
+      );
+    } catch (error) {
+      console.error(
+        "Worker request failed:",
+        error?.message || "Unknown error",
+      );
+
+      return json(
+        {
+          error:
+            "Request failed. Check backend logs and configuration.",
+        },
+        500,
+      );
+    }
+  },
+};

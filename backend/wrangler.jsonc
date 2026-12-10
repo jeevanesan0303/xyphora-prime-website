@@ -1,0 +1,20 @@
+
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "xyphora-prime-api",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-10",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "observability": {
+    "enabled": true
+  },
+  "r2_buckets": [
+    {
+      "binding": "MEDIA_BUCKET",
+      "bucket_name": "xyphoraprime"
+    }
+  ]
+}
