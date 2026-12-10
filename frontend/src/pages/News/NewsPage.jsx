@@ -1,0 +1,11 @@
+import React from 'react';
+import {Link,useLocation} from 'react-router-dom';
+import {ArrowUpRight} from 'lucide-react';
+import {usePublic} from '../../data/content';
+import {PageMeta} from '../../components/SiteUI';
+import Reveal from '../../components/Reveal';
+export default function NewsPage(){
+ const {data,loading,errors}=usePublic();const posts=data.news||[];const id=useLocation().pathname.split('/')[2];const post=posts.find(p=>encodeURIComponent(p.slug||p.id)===id);
+ const date=p=>p.published_at?new Date(p.published_at).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'';
+ return <><PageMeta title={post?.seo_title||post?.title||'Company news'} description={post?.seo_description||post?.summary||'Company announcements and updates from Xyphora Prime.'} image={post?.seo_image_url||post?.image_url}/><section className="page-hero wrap"><span className="eyebrow">XYPHORA PRIME / NEWSROOM</span><h1>{post?.title||<>What’s new.<br/><em>What’s next.</em></>}</h1><p>{post?`${date(post)} ${post.author?' · '+post.author:''}`:'Company announcements, project milestones and technology updates.'}</p></section><section className="section wrap xp-news-list">{id?(post?<article className="blog-article">{post.image_url&&<img src={post.image_url} alt=""/>}<p>{post.summary}</p><p style={{whiteSpace:'pre-wrap'}}>{post.content}</p><Link to="/news">← All news</Link></article>:<p>{loading?'Loading news…':errors.includes('news')?'News is temporarily unavailable.':'News article not found.'} <Link to="/news">All news</Link></p>):<><div className="work-grid">{posts.map((p,i)=><Reveal key={p.id} delay={Math.min(i,5)*.06}><article className="work-card"><div className="work-image"><img src={p.image_url||`${import.meta.env.BASE_URL}images/prime-web.webp`} alt="" loading="lazy"/></div><div className="work-copy"><span className="eyebrow">{p.category||'COMPANY NEWS'} · {date(p)}</span><h3>{p.title}</h3><p>{p.summary||(p.content||'').slice(0,150)}</p><Link className="text-link" to={'/news/'+encodeURIComponent(p.slug||p.id)}>Read news <ArrowUpRight size={17}/></Link></div></article></Reveal>)}</div>{!posts.length&&<p className="empty-message">{loading?'Loading news…':errors.includes('news')?'News is temporarily unavailable.':'Company news coming soon.'}</p>}</>}</section></>;
+}

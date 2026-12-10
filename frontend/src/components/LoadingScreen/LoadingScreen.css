@@ -1,0 +1,258 @@
+/* ==========================================
+   XYPHORA PRIME — LOADING SCREEN
+========================================== */
+
+.prime-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #090610;
+    color: white;
+    transition: opacity .55s, visibility .55s;
+}
+
+
+/* ==========================================
+   LOADING SCREEN EXIT
+========================================== */
+
+.prime-loader-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   CINEMATIC BACKGROUND
+========================================== */
+
+.prime-loader-scene {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            0deg,
+            #090610 0%,
+            #090610b0 55%,
+            #09061080
+        ),
+        url('/images/prime-office.webp') center/cover;
+
+    animation: prime-cinema 5s ease-out both;
+}
+
+
+/* ==========================================
+   AMBIENT PURPLE GLOW
+========================================== */
+
+.prime-loader-grid {
+    position: absolute;
+    inset: 0;
+
+    background: radial-gradient(
+        ellipse at center,
+        #a855f733,
+        transparent 65%
+    );
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   LOADING CONTENT
+========================================== */
+
+.prime-loader-content {
+    position: relative;
+    text-align: center;
+    width: min(86vw, 440px);
+    padding: 24px;
+}
+
+
+/* ==========================================
+   LOGO CIRCLE
+========================================== */
+
+.prime-loader-orbit {
+    margin: auto;
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    position: relative;
+    border: 1px solid #b87aff66;
+    border-radius: 50%;
+    box-shadow: 0 0 70px #a855f755;
+    background: #10091c;
+}
+
+
+/* ==========================================
+   ROTATING PURPLE RING
+========================================== */
+
+.prime-loader-orbit:before {
+    content: '';
+    position: absolute;
+    inset: -9px;
+    border: 2px solid transparent;
+    border-top-color: #d8b4fe;
+    border-bottom-color: #9333ea;
+    border-radius: 50%;
+    animation: prime-spin 1.8s linear infinite;
+}
+
+
+/* ==========================================
+   LOGO IMAGE — CORRECTED CIRCULAR FIT
+========================================== */
+
+.prime-loader-orbit img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    border-radius: 50%;
+    display: block;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+}
+
+
+/* ==========================================
+   COMPANY NAME
+========================================== */
+
+.prime-loader h1 {
+    font: 800 clamp(24px, 5vw, 40px)/1.2 system-ui;
+    letter-spacing: .18em;
+    margin: 30px 0 10px;
+    color: white;
+}
+
+
+.prime-loader h1 span {
+    display: block;
+    color: #c084fc;
+    font-size: .55em;
+    letter-spacing: .65em;
+    margin-top: 8px;
+}
+
+
+/* ==========================================
+   COMPANY TAGLINE
+========================================== */
+
+.prime-loader p,
+.prime-loader-caption {
+    font: 600 10px/1.5 system-ui;
+    letter-spacing: .25em;
+    color: #ddd0ed;
+}
+
+
+/* ==========================================
+   LOADING PERCENTAGE
+========================================== */
+
+.prime-loader-number {
+    font: 300 64px/1.2 system-ui;
+    font-variant-numeric: tabular-nums;
+    margin: 22px 0 10px;
+}
+
+
+.prime-loader-number small {
+    font-size: 24px;
+    color: #c084fc;
+}
+
+
+/* ==========================================
+   LOADING PROGRESS BAR
+========================================== */
+
+.prime-loader-track {
+    height: 3px;
+    background: #ffffff25;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+
+.prime-loader-track i {
+    display: block;
+    height: 100%;
+
+    background: linear-gradient(
+        90deg,
+        #7c3aed,
+        #e9d5ff
+    );
+
+    box-shadow: 0 0 20px #a855f7;
+}
+
+
+/* ==========================================
+   LOADING CAPTION
+========================================== */
+
+.prime-loader-caption {
+    margin-top: 16px;
+    font-size: 9px;
+}
+
+
+/* ==========================================
+   ROTATING RING ANIMATION
+========================================== */
+
+@keyframes prime-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ==========================================
+   CINEMATIC BACKGROUND ANIMATION
+========================================== */
+
+@keyframes prime-cinema {
+    from {
+        transform: scale(1.12);
+    }
+
+    to {
+        transform: scale(1);
+    }
+}
+
+
+/* ==========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .prime-loader * {
+        animation: none !important;
+    }
+
+    .prime-loader {
+        transition: none;
+    }
+
+}

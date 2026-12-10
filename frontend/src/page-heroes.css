@@ -1,0 +1,14 @@
+/* Shared cinematic page introductions; original content remains intact. */
+#main .page-hero {position:relative; isolation:isolate; overflow:hidden; width:min(92%, 1600px); max-width:none; margin:clamp(18px,3vw,48px) auto 0; padding:clamp(36px,6vw,100px); min-height:clamp(330px,38vw,510px); display:flex; flex-direction:column; justify-content:center; border:0; border-radius:24px; color:#fff; background:#21152f; box-shadow:0 20px 55px #160b2520;}
+#main .page-hero::before {content:""; position:absolute; inset:0; z-index:-2; background:var(--xp-page-image,url('/images/prime-office.webp')) center/cover no-repeat; animation:xp-page-image 1.1s ease-out both;}
+#main .page-hero::after {content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(100deg,rgba(17,10,29,.97),rgba(30,15,51,.86) 48%,rgba(30,15,51,.38));}
+#main .page-hero h1 {font-size:clamp(36px,5vw,78px); line-height:1.08; max-width:1000px; color:white; margin:24px 0 0;}
+#main .page-hero h1 em {color:#d2b4ff;}
+#main .page-hero p,#main .page-hero .section-index {color:#f0e8fa;}
+#main .page-hero .eyebrow {color:#d6baff;}
+#main .page-hero > * {animation:xp-page-in .65s ease-out both;}
+#main .page-hero > :nth-child(2){animation-delay:.08s} #main .page-hero > :nth-child(3){animation-delay:.16s}
+@keyframes xp-page-in {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes xp-page-image {from{transform:scale(1.06)}to{transform:scale(1)}}
+@media(max-width:600px){#main .page-hero{width:94%;padding:30px 22px;border-radius:16px;min-height:340px}#main .page-hero::after{background:linear-gradient(100deg,#160c26f5,#25133bd9)}#main .page-hero-bottom{flex-direction:column;align-items:flex-start;gap:12px}}
+@media(prefers-reduced-motion:reduce){#main .page-hero::before,#main .page-hero>*{animation:none}}

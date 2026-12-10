@@ -1,0 +1,949 @@
+/* =========================================
+   XYPHORA PRIME — OUR PEOPLE PAGE
+========================================= */
+
+.xp-people-page {
+  --team-accent: #7947c6;
+  --team-accent-light: #c6a1ff;
+  --team-bg: var(--surface, #faf9fc);
+  --team-text: var(--ink, #211b29);
+  --team-muted: var(--muted, #77717e);
+  --team-line: var(--line, #e4dfeb);
+
+  width: 100%;
+  min-width: 0;
+  overflow: clip;
+  background: var(--team-bg);
+  color: var(--team-text);
+}
+
+/* =========================================
+   FULL WIDTH HERO
+========================================= */
+
+.xp-people-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-height: 680px;
+
+  margin: 0;
+  padding: 100px 0 110px;
+
+  overflow: hidden;
+  box-sizing: border-box;
+
+  background: #110b1c;
+  color: #ffffff;
+
+  --mouse-x: 70%;
+  --mouse-y: 50%;
+}
+
+.xp-people-background {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(15, 9, 25, 0.97) 0%,
+      rgba(20, 11, 34, 0.83) 35%,
+      rgba(24, 13, 39, 0.35) 75%,
+      rgba(15, 9, 25, 0.2) 100%
+    ),
+    url("/images/studio-collaboration.png");
+
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  animation: xpTeamBackground 18s ease-in-out infinite alternate;
+}
+
+@keyframes xpTeamBackground {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.055);
+  }
+}
+
+/* MOUSE MOVEMENT LIGHT */
+
+.xp-people-glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+
+  background: radial-gradient(
+    420px circle at var(--mouse-x) var(--mouse-y),
+    rgba(148, 79, 255, 0.22),
+    transparent 75%
+  );
+}
+
+/* HERO CONTENT */
+
+.xp-people-hero-inner {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.xp-people-hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 950px;
+}
+
+.xp-people-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  color: #d8c2ff;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+
+  margin-bottom: 30px;
+}
+
+.xp-people-eyebrow > span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #b887ff;
+  box-shadow: 0 0 18px #b887ff;
+}
+
+.xp-people-hero h1 {
+  margin: 0 0 25px;
+
+  font-family: inherit;
+  font-size: clamp(48px, 5.6vw, 96px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -4px;
+
+  color: #ffffff;
+}
+
+.xp-people-hero h1 em {
+  display: inline-block;
+
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  font-size: 0.85em;
+  letter-spacing: -2px;
+
+  color: #c6a1ff;
+}
+
+.xp-people-hero-content > p {
+  max-width: 600px;
+  margin: 0;
+
+  color: #e0d6ed;
+  font-size: clamp(16px, 1.2vw, 20px);
+  line-height: 1.9;
+}
+
+/* HERO BUTTONS */
+
+.xp-people-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 36px;
+}
+
+.xp-people-primary,
+.xp-people-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+
+  min-height: 58px;
+  padding: 16px 26px;
+
+  border-radius: 12px;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 600;
+
+  transition:
+    transform 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.xp-people-primary {
+  color: #ffffff !important;
+
+  background: linear-gradient(
+    120deg,
+    #6332b0,
+    #955ce9
+  );
+
+  box-shadow: 0 10px 35px #7847c640;
+}
+
+.xp-people-secondary {
+  color: #ffffff !important;
+  border: 1px solid #ffffff40;
+  background: #ffffff0a;
+  backdrop-filter: blur(12px);
+}
+
+.xp-people-primary:hover,
+.xp-people-secondary:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 35px #7847c650;
+}
+
+.xp-people-secondary:hover {
+  background: #ffffff18;
+}
+
+/* FLOATING GLASS LABEL */
+
+.xp-people-hero-caption {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+
+  flex-shrink: 0;
+  padding: 22px 28px;
+
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+
+  background: #ffffff0c;
+  backdrop-filter: blur(16px);
+
+  color: #d1b4ff;
+}
+
+.xp-people-hero-caption strong {
+  display: block;
+  font-size: 16px;
+  color: #ffffff;
+}
+
+.xp-people-hero-caption span {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #d5c6e7;
+}
+
+/* DECORATIVE ORBIT ANIMATION */
+
+.xp-people-decoration {
+  position: absolute;
+  right: -160px;
+  top: -180px;
+  width: 650px;
+  height: 650px;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.xp-people-decoration span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #c6a1ff20;
+  border-radius: 50%;
+}
+
+.xp-people-decoration span:nth-child(2) {
+  inset: 65px;
+}
+
+.xp-people-decoration span:nth-child(3) {
+  inset: 130px;
+  border-style: dashed;
+
+  animation: xpTeamOrbit 35s linear infinite;
+}
+
+@keyframes xpTeamOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* HERO BOTTOM LABEL */
+
+.xp-people-hero-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 6%;
+  right: 6%;
+
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 22px 0;
+  border-top: 1px solid #ffffff25;
+
+  color: #d9c7f0;
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+/* =========================================
+   TEAM MEMBERS
+========================================= */
+
+.xp-people-members {
+  padding: 0;
+  margin: 0;
+  scroll-margin-top: 110px;
+}
+
+.xp-people-members .team-section {
+  background: var(--team-bg);
+}
+
+/* FIVE MEMBERS IN ONE ROW */
+
+.xp-people-members :is(
+  .team-grid,
+  .team-track,
+  .team-slider-track,
+  .xp-team-grid
+) {
+  display: grid !important;
+
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr)) !important;
+
+  gap: 22px !important;
+
+  width: 100% !important;
+  overflow: visible !important;
+  transform: none !important;
+}
+
+/* TEAM CARD */
+
+.xp-people-members .person {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  transition: transform 0.35s ease;
+}
+
+.xp-people-members .person:hover {
+  transform: translateY(-7px);
+}
+
+/* PHOTO */
+
+.xp-people-members .person-photo {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  aspect-ratio: 4 / 5;
+
+  border-radius: 18px;
+  background: var(--soft, #eee9f5);
+}
+
+.xp-people-members .person-photo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center 25%;
+
+  transition: transform 0.7s ease;
+}
+
+.xp-people-members .person:hover img {
+  transform: scale(1.07);
+}
+
+.xp-people-members .person-photo::after {
+  content: "";
+
+  position: absolute;
+  inset: 40% 0 0;
+
+  background: linear-gradient(
+    transparent,
+    rgba(15, 9, 25, 0.55)
+  );
+
+  pointer-events: none;
+}
+
+/* REMOVE NUMBER LABELS AND SLIDER CONTROLS */
+
+.xp-people-members :is(
+  .person-number,
+  .person-index,
+  .team-number,
+  .team-index,
+  .team-controls,
+  .team-carousel-controls,
+  .team-slider-controls
+) {
+  display: none !important;
+}
+
+/* MEMBER INFORMATION */
+
+.xp-people-members .person-details {
+  padding: 20px 0;
+}
+
+.xp-people-members .person h3 {
+  margin: 18px 0 8px;
+
+  font-size: clamp(16px, 1.25vw, 22px);
+  font-weight: 600;
+  line-height: 1.4;
+
+  color: var(--team-text);
+}
+
+.xp-people-members .person p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--team-muted);
+}
+
+/* SOCIAL ICONS */
+
+.xp-people-members .person-social {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  z-index: 3;
+}
+
+.xp-people-members .person-social a {
+  display: grid;
+  place-items: center;
+
+  width: 36px;
+  height: 36px;
+
+  border-radius: 50%;
+  border: 1px solid #ffffff40;
+
+  background: #ffffffed;
+  color: #7947c6;
+
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.xp-people-members .person-social a:hover {
+  background: #7947c6;
+  color: #ffffff;
+  transform: translateY(-4px);
+}
+
+/* =========================================
+   TEAM CULTURE — EDITORIAL DESIGN
+========================================= */
+
+.xp-people-culture {
+  position: relative;
+
+  padding: 100px 0;
+
+  background: var(--soft, #f0edf6);
+  border-top: 1px solid var(--team-line);
+}
+
+.xp-culture-layout {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+
+  gap: clamp(35px, 7vw, 120px);
+}
+
+.xp-culture-intro h2 {
+  margin: 25px 0;
+
+  font-size: clamp(36px, 4vw, 65px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+
+  color: var(--team-text);
+}
+
+.xp-culture-intro h2 em {
+  color: var(--team-accent);
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.xp-culture-intro p {
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--team-muted);
+}
+
+.xp-culture-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+
+  margin-top: 22px;
+  padding-bottom: 10px;
+
+  color: var(--team-accent);
+  border-bottom: 1px solid var(--team-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.xp-culture-values {
+  display: flex;
+  flex-direction: column;
+}
+
+.xp-culture-item {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: 65px 1fr 24px;
+  align-items: center;
+  gap: 22px;
+
+  padding: 32px 12px;
+
+  border-bottom: 1px solid var(--team-line);
+
+  transition: background 0.3s ease;
+}
+
+.xp-culture-item:first-child {
+  border-top: 1px solid var(--team-line);
+}
+
+.xp-culture-icon {
+  display: grid;
+  place-items: center;
+
+  width: 65px;
+  height: 65px;
+
+  border-radius: 50%;
+  background: #7947c615;
+  color: var(--team-accent);
+
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease,
+    color 0.3s ease;
+}
+
+.xp-culture-item h3 {
+  margin: 0 0 9px;
+  font-size: clamp(20px, 1.7vw, 27px);
+  color: var(--team-text);
+}
+
+.xp-culture-item p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--team-muted);
+}
+
+.xp-culture-arrow {
+  color: var(--team-accent);
+  transition: transform 0.3s ease;
+}
+
+.xp-culture-item:hover .xp-culture-icon {
+  background: #7947c6;
+  color: #ffffff;
+  transform: rotate(-12deg);
+}
+
+.xp-culture-item:hover .xp-culture-arrow {
+  transform: translate(4px, -4px);
+}
+
+/* =========================================
+   NIGHT MODE
+========================================= */
+
+:is(
+  html.dark,
+  body.dark,
+  .dark,
+  [data-theme="dark"]
+) .xp-people-page {
+  --team-bg: #130e1d;
+  --team-text: #f4eefb;
+  --team-muted: #bdb1ce;
+  --team-line: #382b49;
+  --team-accent: #bd96ff;
+}
+
+:is(
+  html.dark,
+  body.dark,
+  .dark,
+  [data-theme="dark"]
+) .xp-people-culture {
+  background: #1b1328;
+}
+
+:is(
+  html.dark,
+  body.dark,
+  .dark,
+  [data-theme="dark"]
+) .xp-people-members .person-photo {
+  background: #251a36;
+}
+
+:is(
+  html.dark,
+  body.dark,
+  .dark,
+  [data-theme="dark"]
+) .xp-people-members .person-social a {
+  background: #251a36;
+  color: #d1b4ff;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .xp-people-hero {
+    min-height: 600px;
+    padding: 80px 0 100px;
+  }
+
+  .xp-people-hero-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .xp-people-hero-caption {
+    display: none;
+  }
+
+  .xp-people-members :is(
+    .team-grid,
+    .team-track,
+    .team-slider-track,
+    .xp-team-grid
+  ) {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .xp-culture-layout {
+    gap: 40px;
+  }
+
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .xp-people-hero {
+    min-height: 570px;
+    padding: 70px 0 95px;
+  }
+
+  .xp-people-background {
+    background-position: 65% center;
+  }
+
+  .xp-people-hero h1 {
+    font-size: clamp(40px, 8vw, 60px);
+    letter-spacing: -2px;
+  }
+
+  .xp-people-hero h1 em {
+    letter-spacing: -1px;
+  }
+
+  .xp-people-eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .xp-people-hero-bottom {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .xp-people-members :is(
+    .team-grid,
+    .team-track,
+    .team-slider-track,
+    .xp-team-grid
+  ) {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr)) !important;
+
+    gap: 16px !important;
+  }
+
+  .xp-people-culture {
+    padding: 60px 0;
+  }
+
+  .xp-culture-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .xp-culture-item {
+    grid-template-columns: 50px 1fr 18px;
+    gap: 15px;
+    padding: 24px 0;
+  }
+
+  .xp-culture-icon {
+    width: 50px;
+    height: 50px;
+  }
+
+}
+
+@media (max-width: 400px) {
+
+  .xp-people-hero h1 {
+    font-size: 39px;
+  }
+
+  .xp-people-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .xp-people-primary,
+  .xp-people-secondary {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .xp-people-members .person-social a {
+    width: 29px;
+    height: 29px;
+  }
+
+  .xp-people-members .person-photo {
+    border-radius: 12px;
+  }
+
+}
+
+/* ACCESSIBILITY */
+
+.xp-people-page a:focus-visible {
+  outline: 2px solid #a879ff;
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .xp-people-page *,
+  .xp-people-page *::before,
+  .xp-people-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}
+/* =========================================
+   TEAM HERO — ALIGNMENT FIX
+========================================= */
+
+.xp-people-page .xp-people-hero {
+  width: 100%;
+  min-height: 650px;
+  margin: 0;
+  padding: 80px 0 100px;
+  box-sizing: border-box;
+}
+
+/* Proper left and right spacing */
+
+.xp-people-hero .wrap.xp-people-hero-inner {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding-left: clamp(24px, 8vw, 150px);
+  padding-right: clamp(24px, 8vw, 150px);
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+/* Heading content */
+
+.xp-people-hero-content {
+  width: 100%;
+  max-width: 1000px;
+  min-width: 0;
+}
+
+.xp-people-hero h1 {
+  font-size: clamp(42px, 5vw, 85px);
+  line-height: 1.08;
+  letter-spacing: -3px;
+  margin: 0 0 24px;
+}
+
+.xp-people-hero h1 em {
+  font-size: 0.85em;
+  line-height: 1.15;
+  letter-spacing: -2px;
+}
+
+/* Description */
+
+.xp-people-hero-content > p {
+  max-width: 680px;
+  font-size: clamp(16px, 1.2vw, 19px);
+  line-height: 1.8;
+  margin: 0;
+}
+
+/* Buttons */
+
+.xp-people-actions {
+  margin-top: 30px;
+  gap: 16px;
+}
+
+/* Right side glass label */
+
+.xp-people-hero-caption {
+  flex-shrink: 0;
+  margin-bottom: 8px;
+}
+
+/* Bottom text alignment */
+
+.xp-people-hero-bottom {
+  left: clamp(24px, 8vw, 150px);
+  right: clamp(24px, 8vw, 150px);
+}
+
+/* Tablet responsive */
+
+@media (max-width: 1100px) {
+
+  .xp-people-page .xp-people-hero {
+    min-height: 600px;
+    padding: 70px 0 90px;
+  }
+
+  .xp-people-hero .wrap.xp-people-hero-inner {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .xp-people-hero-caption {
+    display: none;
+  }
+
+}
+
+/* Mobile responsive */
+
+@media (max-width: 768px) {
+
+  .xp-people-page .xp-people-hero {
+    min-height: 560px;
+    padding: 60px 0 90px;
+  }
+
+  .xp-people-hero .wrap.xp-people-hero-inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .xp-people-hero h1 {
+    font-size: clamp(36px, 7vw, 54px);
+    letter-spacing: -1.5px;
+  }
+
+  .xp-people-hero h1 em {
+    letter-spacing: -1px;
+  }
+
+  .xp-people-hero-content > p {
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  .xp-people-hero-bottom {
+    left: 24px;
+    right: 24px;
+  }
+
+}
+
+@media (max-width: 400px) {
+
+  .xp-people-hero .wrap.xp-people-hero-inner {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .xp-people-hero h1 {
+    font-size: 36px;
+  }
+
+}
