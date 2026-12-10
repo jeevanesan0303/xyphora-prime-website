@@ -316,6 +316,57 @@ if (pathname === "/api/contact") {
     json,
   );
 }
+/* ==========================================================
+   PUBLIC MEDIA RETRIEVAL - CLOUDFLARE R2
+   ========================================================== */
+
+if (
+  (method === "GET" || method === "HEAD") &&
+  pathname.startsWith("/api/media/")
+) {
+  const file = pathname.slice("/api/media/".length);
+
+  const validFile =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i;
+
+  if (!validFile.test(file)) {
+    return json({ error: "Image not found." }, 404);
+  }
+
+  if (!env.MEDIA_BUCKET) {
+    return json(
+      { error: "Media storage is not configured." },
+      503
+    );
+  }
+
+  const key = `media/${file}`;
+
+  const object =
+    method === "HEAD"
+      ? await env.MEDIA_BUCKET.head(key)
+      : await env.MEDIA_BUCKET.get(key);
+
+  if (!object) {
+    return json({ error: "Image not found." }, 404);
+  }
+
+  const mediaHeaders = new Headers(headers);
+
+  mediaHeaders.set("Content-Type", "image/webp");
+  mediaHeaders.set("Cache-Control", "public, max-age=86400");
+  mediaHeaders.set("X-Content-Type-Options", "nosniff");
+  mediaHeaders.set("ETag", object.httpEtag);
+  mediaHeaders.set("Content-Length", String(object.size));
+
+  return new Response(
+    method === "HEAD" ? null : object.body,
+    {
+      status: 200,
+      headers: mediaHeaders,
+    }
+  );
+}
 
       /* UNKNOWN ENDPOINT */
 
