@@ -5,6 +5,7 @@ import App from "./App";
 import LoadingScreen from "./components/LoadingScreen/LoadingScreen";
 import { PublicProvider } from "./data/content";
 import ErrorBoundary from "./components/ErrorBoundary";
+import DisableInspect from "./components/DisableInspect";
 createRoot(document.getElementById("root")).render(
   <ErrorBoundary>
     <BrowserRouter>
@@ -13,5 +14,6 @@ createRoot(document.getElementById("root")).render(
         <LoadingScreen />
       </PublicProvider>
     </BrowserRouter>
+    <DisableInspect />
   </ErrorBoundary>,
 );
