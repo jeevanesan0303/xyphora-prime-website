@@ -1,8 +1,9 @@
-
 import { createClient } from "@supabase/supabase-js";
 import { resources } from "./resources.js";
 import { handleAdminApi } from "./admin-api.js";
 import { handleContactApi } from "./contact-api.js";
+import { handleMediaUpload } from "./media-api.js";
+
 /* ==========================================================
    XYPHORA PRIME (PVT) LTD
    CLOUDFLARE WORKERS BACKEND
@@ -33,6 +34,7 @@ function createDatabaseClient(env, token = null) {
         autoRefreshToken: false,
         detectSessionInUrl: false,
       },
+
       ...(token
         ? {
             global: {
@@ -78,7 +80,7 @@ function responseHeaders(request, env) {
 
     headers.set(
       "Access-Control-Allow-Methods",
-      "GET, POST, PATCH, DELETE, OPTIONS",
+      "GET, HEAD, POST, PATCH, DELETE, OPTIONS",
     );
 
     headers.set(
@@ -233,7 +235,9 @@ export default {
         headers,
       });
 
-    /* CORS PREFLIGHT */
+    /* ======================================================
+       CORS PREFLIGHT
+       ====================================================== */
 
     if (method === "OPTIONS") {
       return new Response(null, {
@@ -243,7 +247,9 @@ export default {
     }
 
     try {
-      /* HEALTH ENDPOINT */
+      /* ====================================================
+         HEALTH ENDPOINT
+         ==================================================== */
 
       if (
         method === "GET" &&
@@ -253,13 +259,20 @@ export default {
           ok: true,
           service: "xyphora-prime-api",
           runtime: "Cloudflare Workers",
+
           storageConfigured: Boolean(
             env.MEDIA_BUCKET,
+          ),
+
+          imageProcessingConfigured: Boolean(
+            env.IMAGES,
           ),
         });
       }
 
-      /* PUBLIC STATISTICS */
+      /* ====================================================
+         PUBLIC WEBSITE STATISTICS
+         ==================================================== */
 
       if (
         method === "GET" &&
@@ -270,7 +283,9 @@ export default {
         return json(await getPublicStats(db));
       }
 
-      /* PUBLIC RESOURCE ENDPOINTS */
+      /* ====================================================
+         PUBLIC RESOURCE ENDPOINTS
+         ==================================================== */
 
       const publicMatch =
         /^\/api\/public\/([^/]+)$/.exec(pathname);
@@ -294,87 +309,164 @@ export default {
 
         return json(result);
       }
-      /* ADMIN API ENDPOINTS */
 
-if (
-  pathname === "/api/admin" ||
-  pathname.startsWith("/api/admin/")
-) {
-  return await handleAdminApi(
-    request,
-    env,
-    pathname,
-    json,
-  );
-}
-/* CONTACT FORM ENDPOINT */
+      /* ====================================================
+         ADMIN API ENDPOINTS
+         ==================================================== */
 
-if (pathname === "/api/contact") {
-  return await handleContactApi(
-    request,
-    env,
-    json,
-  );
-}
-/* ==========================================================
-   PUBLIC MEDIA RETRIEVAL - CLOUDFLARE R2
-   ========================================================== */
+      if (
+        pathname === "/api/admin" ||
+        pathname.startsWith("/api/admin/")
+      ) {
+        return await handleAdminApi(
+          request,
+          env,
+          pathname,
+          json,
+        );
+      }
 
-if (
-  (method === "GET" || method === "HEAD") &&
-  pathname.startsWith("/api/media/")
-) {
-  const file = pathname.slice("/api/media/".length);
+      /* ====================================================
+         CONTACT FORM ENDPOINT
+         ==================================================== */
 
-  const validFile =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i;
+      if (pathname === "/api/contact") {
+        return await handleContactApi(
+          request,
+          env,
+          json,
+        );
+      }
 
-  if (!validFile.test(file)) {
-    return json({ error: "Image not found." }, 404);
-  }
+      /* ====================================================
+         ADMIN MEDIA UPLOAD - CLOUDFLARE R2
+         ==================================================== */
 
-  if (!env.MEDIA_BUCKET) {
-    return json(
-      { error: "Media storage is not configured." },
-      503
-    );
-  }
+      if (
+        method === "POST" &&
+        pathname === "/api/media"
+      ) {
+        return await handleMediaUpload(
+          request,
+          env,
+          json,
+        );
+      }
 
-  const key = `media/${file}`;
+      /* ====================================================
+         PUBLIC MEDIA RETRIEVAL - CLOUDFLARE R2
+         ==================================================== */
 
-  const object =
-    method === "HEAD"
-      ? await env.MEDIA_BUCKET.head(key)
-      : await env.MEDIA_BUCKET.get(key);
+      if (
+        (method === "GET" || method === "HEAD") &&
+        pathname.startsWith("/api/media/")
+      ) {
+        const file = pathname.slice(
+          "/api/media/".length,
+        );
 
-  if (!object) {
-    return json({ error: "Image not found." }, 404);
-  }
+        const validFile =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.webp$/i;
 
-  const mediaHeaders = new Headers(headers);
+        if (!validFile.test(file)) {
+          return json(
+            { error: "Image not found." },
+            404,
+          );
+        }
 
-  mediaHeaders.set("Content-Type", "image/webp");
-  mediaHeaders.set("Cache-Control", "public, max-age=86400");
-  mediaHeaders.set("X-Content-Type-Options", "nosniff");
-  mediaHeaders.set("ETag", object.httpEtag);
-  mediaHeaders.set("Content-Length", String(object.size));
+        /* CHECK R2 STORAGE */
 
-  return new Response(
-    method === "HEAD" ? null : object.body,
-    {
-      status: 200,
-      headers: mediaHeaders,
-    }
-  );
-}
+        if (!env.MEDIA_BUCKET) {
+          return json(
+            {
+              error: "Media storage is not configured.",
+            },
+            503,
+          );
+        }
 
-      /* UNKNOWN ENDPOINT */
+        const key = `media/${file}`;
+
+        /* RETRIEVE IMAGE */
+
+        const object =
+          method === "HEAD"
+            ? await env.MEDIA_BUCKET.head(key)
+            : await env.MEDIA_BUCKET.get(key);
+
+        if (!object) {
+          return json(
+            { error: "Image not found." },
+            404,
+          );
+        }
+
+        /* IMAGE RESPONSE HEADERS */
+
+        const mediaHeaders = new Headers(headers);
+
+        mediaHeaders.set(
+          "Content-Type",
+          "image/webp",
+        );
+
+        mediaHeaders.set(
+          "Cache-Control",
+          "public, max-age=86400",
+        );
+
+        mediaHeaders.set(
+          "X-Content-Type-Options",
+          "nosniff",
+        );
+
+        mediaHeaders.set(
+          "ETag",
+          object.httpEtag,
+        );
+
+        mediaHeaders.set(
+          "Content-Length",
+          String(object.size),
+        );
+
+        /* RETURN IMAGE */
+
+        return new Response(
+          method === "HEAD" ? null : object.body,
+          {
+            status: 200,
+            headers: mediaHeaders,
+          },
+        );
+      }
+
+      /* ====================================================
+         UNSUPPORTED MEDIA METHODS
+         ==================================================== */
+
+      if (pathname === "/api/media") {
+        return json(
+          { error: "Method not allowed." },
+          405,
+        );
+      }
+
+      /* ====================================================
+         UNKNOWN API ENDPOINT
+         ==================================================== */
 
       return json(
         { error: "Not found." },
         404,
       );
+
     } catch (error) {
+      /* ====================================================
+         GLOBAL ERROR HANDLER
+         ==================================================== */
+
       console.error(
         "Worker request failed:",
         error?.message || "Unknown error",
